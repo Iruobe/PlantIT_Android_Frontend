@@ -71,22 +71,33 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
+useFocusEffect(
+  useCallback(() => {
+    if (user) {
       fetchPlants();
-    }, [])
-  );
-
-  const fetchPlants = async () => {
-    try {
-      const data = await api.getPlants();
-      setPlants(data);
-    } catch (error) {
-      console.error('Failed to fetch plants:', error);
-    } finally {
+    } else {
       setLoading(false);
     }
-  };
+  }, [user])
+);
+
+const fetchPlants = async () => {
+  // Don't fetch if user isn't logged in
+  if (!user) {
+    setLoading(false);
+    return;
+  }
+  
+  try {
+    const data = await api.getPlants();
+    setPlants(data);
+  } catch (error) {
+    console.error('Failed to fetch plants:', error);
+    // Don't show error toast on login screen
+  } finally {
+    setLoading(false);
+  }
+};
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);

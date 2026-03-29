@@ -19,25 +19,47 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-
-
-
-
 export default function LoginScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { login } = useAuth();
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const colorScheme = useColorScheme();
-const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
+  const getErrorMessage = (errorCode: string): string => {
+    switch (errorCode) {
+      case 'auth/user-not-found':
+        return 'No account found with this email.';
+      case 'auth/wrong-password':
+        return 'Incorrect password.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/invalid-credential':
+        return 'Invalid email or password. Please try again.';
+      case 'auth/user-disabled':
+        return 'This account has been disabled.';
+      case 'auth/too-many-requests':
+        return 'Too many failed attempts. Please try again later.';
+      case 'auth/network-request-failed':
+        return 'Network error. Please check your connection.';
+      default:
+        return 'Login failed. Please try again.';
+    }
+  };
 
   const handleLogin = async () => {
-    if (!email.trim() || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
+    if (!email.trim()) {
+      Alert.alert('Missing Email', 'Please enter your email address.');
+      return;
+    }
+    
+    if (!password) {
+      Alert.alert('Missing Password', 'Please enter your password.');
       return;
     }
 
@@ -45,24 +67,10 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
       setLoading(true);
       await login(email.trim(), password);
       router.replace('/(tabs)');
-    // } catch (error: any) {
-    //   let message = 'Login failed. Please try again.';
-    //   if (error.code === 'auth/user-not-found') {
-    //     message = 'No account found with this email.';
-    //   } else if (error.code === 'auth/wrong-password') {
-    //     message = 'Incorrect password.';
-    //   } else if (error.code === 'auth/invalid-email') {
-    //     message = 'Invalid email address.';
-    //   } else if (error.code === 'auth/invalid-credential') {
-    //     message = 'Invalid email or password.';
-    //   }
-    //   Alert.alert('Login Failed', message);} 
     } catch (error: any) {
-  console.log('Full error:', JSON.stringify(error, null, 2));
-  console.log('Error code:', error.code);
-  console.log('Error message:', error.message);
-  Alert.alert('Login Failed', error.message || 'Unknown error');
-} finally {
+      const message = getErrorMessage(error.code);
+      Alert.alert('Login Failed', message);
+    } finally {
       setLoading(false);
     }
   };
@@ -73,7 +81,7 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, { paddingTop: insets.top }]}
+      style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.content}>
@@ -82,18 +90,20 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
           <View style={styles.logoContainer}>
             <Ionicons name="leaf" size={48} color={Colors.primary} />
           </View>
-          <Text style={styles.title}>Welcome Back</Text>
-          <Text style={styles.subtitle}>Sign in to continue to Plant IT</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Welcome Back</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            Sign in to continue to Plant IT
+          </Text>
         </View>
 
         {/* Form */}
         <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color={Colors.light.textSecondary} style={styles.inputIcon} />
+          <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="mail-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               placeholder="Email"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -102,12 +112,12 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
             />
           </View>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color={Colors.light.textSecondary} style={styles.inputIcon} />
+          <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               placeholder="Password"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -117,7 +127,7 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
               <Ionicons 
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'} 
                 size={20} 
-                color={Colors.light.textSecondary} 
+                color={colors.textSecondary} 
               />
             </TouchableOpacity>
           </View>
@@ -137,7 +147,9 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
         {/* Sign Up Link */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Don't have an account? </Text>
+          <Text style={[styles.footerText, { color: colors.textSecondary }]}>
+            Don't have an account?{' '}
+          </Text>
           <TouchableOpacity onPress={() => router.push('/signup')}>
             <Text style={styles.signupLink}>Sign Up</Text>
           </TouchableOpacity>
@@ -150,7 +162,6 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   content: {
     flex: 1,
@@ -172,12 +183,10 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.h1,
-    color: Colors.light.text,
     marginBottom: Spacing.xs,
   },
   subtitle: {
     ...Typography.body,
-    color: Colors.light.textSecondary,
   },
   form: {
     gap: Spacing.md,
@@ -185,10 +194,8 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.light.surface,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: Colors.light.border,
     paddingHorizontal: Spacing.md,
   },
   inputIcon: {
@@ -198,7 +205,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.md,
     ...Typography.body,
-    color: Colors.light.text,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
@@ -218,7 +224,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     ...Typography.body,
-    color: Colors.light.textSecondary,
   },
   signupLink: {
     ...Typography.body,

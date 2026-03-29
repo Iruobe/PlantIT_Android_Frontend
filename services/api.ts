@@ -3,9 +3,10 @@ import { auth } from "./firebase";
 //TO DO : Update when deployed
 //Dev and Production URLs
 const DEV_API_URL = 'http://192.168.0.43:8000'; // Personal IP
-const PROD_API_URL = 'https://your-production-url.com'; 
+const PROD_API_URL = 'https://nq6rajhu41.execute-api.eu-west-2.amazonaws.com';
 
-const API_BASE_URL = __DEV__ ? DEV_API_URL : PROD_API_URL;
+//const API_BASE_URL = __DEV__ ? DEV_API_URL : PROD_API_URL;
+const API_BASE_URL = PROD_API_URL; // Preping for productioon so Always use Lambda for now
 
 // Types matching your FastAPI models
 export interface Plant {
