@@ -1,0 +1,52 @@
+name: Build Android App
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Build profile'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview
+          - production
+
+jobs:
+  build:
+    name: Build Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.PLANT_IT_EXPO_TOKEN }}
+
+      - name: Build Preview APK
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+        run: eas build --platform android --profile preview --non-interactive
+
+      - name: Build Production AAB
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: eas build --platform android --profile production --non-interactive
+
+      - name: Manual Build
+        if: github.event_name == 'workflow_dispatch'
+        run: eas build --platform android --profile ${{ github.event.inputs.profile }} --non-interactive
