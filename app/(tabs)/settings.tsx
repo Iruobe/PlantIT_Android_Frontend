@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   Alert,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -222,14 +223,14 @@ export default function SettingsScreen() {
           <SettingItem
             icon="document-text"
             title="Privacy Policy"
-            onPress={() => {}}
+            onPress={() => Linking.openURL('https://www.iruobeakpatason.com/plant-it')}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingItem
             icon="help-circle"
             title="Help & Support"
-            onPress={() => {}}
+            onPress={() => Linking.openURL('https://www.iruobeakpatason.com/plant-it')}
             colors={colors}
           />
         </Card>

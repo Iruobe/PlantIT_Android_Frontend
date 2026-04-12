@@ -24,6 +24,8 @@ export default function SignupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { signup } = useAuth();
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -31,22 +33,71 @@ export default function SignupScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const colorScheme = useColorScheme();
-  const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
+  const getErrorMessage = (errorCode: string): string => {
+    switch (errorCode) {
+      case 'auth/email-already-in-use':
+        return 'An account with this email already exists.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/weak-password':
+        return 'Password is too weak. Use at least 6 characters.';
+      case 'auth/operation-not-allowed':
+        return 'Account creation is currently disabled.';
+      case 'auth/network-request-failed':
+        return 'Network error. Please check your connection.';
+      default:
+        return 'Signup failed. Please try again.';
+    }
+  };
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
 
   const handleSignup = async () => {
-    if (!displayName.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
+    // Validate display name
+    if (!displayName.trim()) {
+      Alert.alert('Missing Name', 'Please enter your full name.');
       return;
     }
 
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+    if (displayName.trim().length < 2) {
+      Alert.alert('Invalid Name', 'Name must be at least 2 characters.');
+      return;
+    }
+
+    // Validate email
+    if (!email.trim()) {
+      Alert.alert('Missing Email', 'Please enter your email address.');
+      return;
+    }
+
+    if (!validateEmail(email.trim())) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
+
+    // Validate password
+    if (!password) {
+      Alert.alert('Missing Password', 'Please enter a password.');
       return;
     }
 
     if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
+      Alert.alert('Weak Password', 'Password must be at least 6 characters.');
+      return;
+    }
+
+    // Validate confirm password
+    if (!confirmPassword) {
+      Alert.alert('Confirm Password', 'Please confirm your password.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert('Password Mismatch', 'Passwords do not match. Please try again.');
       return;
     }
 
@@ -54,31 +105,17 @@ export default function SignupScreen() {
       setLoading(true);
       await signup(email.trim(), password, displayName.trim());
       router.replace('/(tabs)');
-    // } catch (error: any) {
-    //   let message = 'Signup failed. Please try again.';
-    //   if (error.code === 'auth/email-already-in-use') {
-    //     message = 'An account with this email already exists.';
-    //   } else if (error.code === 'auth/invalid-email') {
-    //     message = 'Invalid email address.';
-    //   } else if (error.code === 'auth/weak-password') {
-    //     message = 'Password is too weak.';
-    //   }
-    //   Alert.alert('Signup Failed', message);
-    // } 
     } catch (error: any) {
-  console.log('Full error:', JSON.stringify(error, null, 2));
-  console.log('Error code:', error.code);
-  console.log('Error message:', error.message);
-  Alert.alert('Login Failed', error.message || 'Unknown error');
-}
-    finally {
+      const message = getErrorMessage(error.code);
+      Alert.alert('Signup Failed', message);
+    } finally {
       setLoading(false);
     }
   };
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, { paddingTop: insets.top }]}
+      style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView 
@@ -91,23 +128,25 @@ export default function SignupScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <Ionicons name="arrow-back" size={24} color={Colors.light.text} />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
 
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Create Account</Text>
-          <Text style={styles.subtitle}>Join Plant IT and start your plant care journey</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Create Account</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            Join Plant IT and start your plant care journey
+          </Text>
         </View>
 
         {/* Form */}
         <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Ionicons name="person-outline" size={20} color={Colors.light.textSecondary} style={styles.inputIcon} />
+          <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="person-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               placeholder="Full Name"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={displayName}
               onChangeText={setDisplayName}
               autoCapitalize="words"
@@ -115,12 +154,12 @@ export default function SignupScreen() {
             />
           </View>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color={Colors.light.textSecondary} style={styles.inputIcon} />
+          <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="mail-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               placeholder="Email"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -129,12 +168,12 @@ export default function SignupScreen() {
             />
           </View>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color={Colors.light.textSecondary} style={styles.inputIcon} />
+          <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               placeholder="Password"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -144,17 +183,17 @@ export default function SignupScreen() {
               <Ionicons 
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'} 
                 size={20} 
-                color={Colors.light.textSecondary} 
+                color={colors.textSecondary} 
               />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color={Colors.light.textSecondary} style={styles.inputIcon} />
+          <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: colors.text }]}
               placeholder="Confirm Password"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry={!showPassword}
@@ -173,7 +212,9 @@ export default function SignupScreen() {
 
         {/* Login Link */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account? </Text>
+          <Text style={[styles.footerText, { color: colors.textSecondary }]}>
+            Already have an account?{' '}
+          </Text>
           <TouchableOpacity onPress={() => router.back()}>
             <Text style={styles.loginLink}>Sign In</Text>
           </TouchableOpacity>
@@ -186,7 +227,6 @@ export default function SignupScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   content: {
     flexGrow: 1,
@@ -205,12 +245,10 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.h1,
-    color: Colors.light.text,
     marginBottom: Spacing.xs,
   },
   subtitle: {
     ...Typography.body,
-    color: Colors.light.textSecondary,
     textAlign: 'center',
   },
   form: {
@@ -219,10 +257,8 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.light.surface,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: Colors.light.border,
     paddingHorizontal: Spacing.md,
   },
   inputIcon: {
@@ -232,7 +268,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.md,
     ...Typography.body,
-    color: Colors.light.text,
   },
   signupButton: {
     marginTop: Spacing.sm,
@@ -244,7 +279,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     ...Typography.body,
-    color: Colors.light.textSecondary,
   },
   loginLink: {
     ...Typography.body,

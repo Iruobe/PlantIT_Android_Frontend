@@ -72,6 +72,41 @@ export interface PlantRecommendation {
   goal_match: string[];
 }
 
+export interface CarePlanTask {
+  task_id: string;
+  plant_id: string;
+  plant_name: string;
+  task_type: string;
+  title: string;
+  description: string;
+  frequency: string;
+  times_per_week: number;
+  priority: string;
+  completed: boolean;
+  completions_this_week: number;
+  remaining_this_week?: number;
+}
+
+// Rate limit types
+export interface UsageInfo {
+  endpoint: string;
+  used: number;
+  limit: number;
+  remaining: number;
+  reset_at: string;
+  friendly_name: string;
+}
+
+export interface RateLimitError {
+  error: 'rate_limit_exceeded';
+  message: string;
+  used: number;
+  limit: number;
+  remaining: number;
+  reset_at: string;
+  friendly_name: string;
+}
+
 class ApiService {
   private baseUrl: string;
 
@@ -85,13 +120,12 @@ class ApiService {
     return user.getIdToken();
   }
 
-  private async request<T>(
+private async request<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     
-    // Get auth token
     const token = await this.getAuthToken();
     
     const config: RequestInit = {
@@ -107,7 +141,34 @@ class ApiService {
       const response = await fetch(url, config);
       
       if (response.status === 401) {
-        throw new Error('Unauthorized - please sign in again');
+        const errorData = await response.json().catch(() => ({
+          detail: { error: 'auth_failed', message: 'Please sign in again' }
+        }));
+        
+        const authError = new Error(errorData.detail?.message || 'Please sign in again') as Error & { 
+          authErrorCode: string 
+        };
+        authError.authErrorCode = errorData.detail?.error || 'auth_failed';
+        throw authError;
+      }
+      
+      // Handle rate limiting with detailed info
+      if (response.status === 429) {
+        const errorData = await response.json().catch(() => ({
+          detail: {
+            error: 'rate_limit_exceeded',
+            message: 'Too many requests. Please try again later.',
+            used: 0,
+            limit: 0,
+            remaining: 0,
+            reset_at: '',
+            friendly_name: 'requests'
+          }
+        }));
+        
+        const rateLimitError = new Error(errorData.detail.message) as Error & { rateLimitInfo: RateLimitError };
+        rateLimitError.rateLimitInfo = errorData.detail;
+        throw rateLimitError;
       }
       
       if (!response.ok) {
@@ -214,6 +275,44 @@ class ApiService {
       method: 'POST',
       body: JSON.stringify(params),
     });
+  }
+
+  // Care Plans
+  async getTodayTasks(): Promise<CarePlanTask[]> {
+    return this.request('/api/v1/care-plans/today');
+  }
+
+  async generateCarePlan(plantId: string): Promise<{ message: string; tasks: CarePlanTask[] }> {
+    return this.request(`/api/v1/care-plans/generate/${plantId}`, {
+      method: 'POST',
+    });
+  }
+
+  async completeTask(taskId: string, completedDate?: string): Promise<void> {
+    return this.request(`/api/v1/care-plans/complete/${taskId}`, {
+      method: 'POST',
+      body: JSON.stringify({ completed_date: completedDate }),
+    });
+  }
+
+  async uncompleteTask(taskId: string, completedDate?: string): Promise<void> {
+    const params = completedDate ? `?completed_date=${completedDate}` : '';
+    return this.request(`/api/v1/care-plans/complete/${taskId}${params}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getPlantCarePlan(plantId: string): Promise<CarePlanTask[]> {
+    return this.request(`/api/v1/care-plans/plant/${plantId}`);
+  }
+
+  // Usage / Rate Limits
+  async getUsage(): Promise<{ user_id: string; usage: Record<string, UsageInfo> }> {
+    return this.request('/api/v1/usage/');
+  }
+
+  async getEndpointUsage(endpointKey: string): Promise<UsageInfo> {
+    return this.request(`/api/v1/usage/${endpointKey}`);
   }
 }
 

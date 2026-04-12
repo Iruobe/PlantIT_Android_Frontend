@@ -1,8 +1,9 @@
 import Button from '@/components/ui/Button';
+import RateLimitModal from '@/components/ui/RateLimitModal';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
-import { api } from '@/services/api';
+import { api, RateLimitError } from '@/services/api';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
@@ -25,7 +26,7 @@ export default function ScanScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const colorScheme = useColorScheme();
-const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
+  const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const cameraRef = useRef<CameraView>(null);
   
   const [permission, requestPermission] = useCameraPermissions();
@@ -40,6 +41,10 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [plantSpecies, setPlantSpecies] = useState('');
   const [plantLocation, setPlantLocation] = useState('');
   const [plantGoal, setPlantGoal] = useState('decorative');
+
+  // Rate limit modal state
+  const [rateLimitModalVisible, setRateLimitModalVisible] = useState(false);
+  const [rateLimitInfo, setRateLimitInfo] = useState<RateLimitError | null>(null);
 
   if (!permission) {
     return <View style={styles.container} />;
@@ -143,9 +148,18 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
         },
       } as any);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving plant:', error);
-      Alert.alert('Error', 'Failed to save and scan plant. Please try again.');
+      console.log('rateLimitInfo:', error.rateLimitInfo);  // Debug log
+      
+      // Check if it's a rate limit error
+      if (error.rateLimitInfo) {
+        setShowSaveModal(false);
+        setRateLimitInfo(error.rateLimitInfo);
+        setRateLimitModalVisible(true);
+      } else {
+        Alert.alert('Error', error.message || 'Failed to save and scan plant. Please try again.');
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -313,6 +327,13 @@ const colors = colorScheme === 'dark' ? Colors.dark : Colors.light;
           </View>
         </View>
       </Modal>
+
+      {/* Rate Limit Modal */}
+      <RateLimitModal
+        visible={rateLimitModalVisible}
+        onClose={() => setRateLimitModalVisible(false)}
+        rateLimitInfo={rateLimitInfo}
+      />
     </View>
   );
 }
