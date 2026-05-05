@@ -4,6 +4,7 @@ import { BorderRadius, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
 import { useAuth } from '@/contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
@@ -216,7 +217,8 @@ export default function SettingsScreen() {
           <SettingItem
             icon="information-circle"
             title="App Version"
-            subtitle="1.0.0"
+            // subtitle="1.0.0"
+            subtitle={`(${Constants.expoConfig?.extra?.gitHash || 'dev'})`}
             colors={colors}
           />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />

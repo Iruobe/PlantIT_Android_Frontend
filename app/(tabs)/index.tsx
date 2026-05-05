@@ -295,7 +295,8 @@ export default function HomeScreen() {
 
   const getFirstName = () => {
     if (!user?.displayName) return '';
-    return user.displayName.split(' ')[0];
+    const firstName = user.displayName.split(' ')[0];
+    return firstName.length > 15 ? firstName.slice(0, 15) : firstName;
   };
 
   const totalPlants = plants.length;
@@ -322,11 +323,14 @@ export default function HomeScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerLeft}>
           <Text style={[styles.dateText, { color: Colors.primary }]}>
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
           </Text>
-          <Text style={[styles.greeting, { color: colors.text }]}>
+          <Text 
+            style={[styles.greeting, { color: colors.text }]}
+            numberOfLines={1}
+          >
             {getGreeting()}{getFirstName() ? ` ${getFirstName()}` : ''}
           </Text>
         </View>
@@ -473,12 +477,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.sm,
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'flex-start',
+  paddingHorizontal: Spacing.md,
+  paddingTop: Spacing.md,
+  paddingBottom: Spacing.sm,
+  },
+  headerLeft: {
+    flex: 1,
+    marginRight: Spacing.sm,
   },
   dateText: {
     ...Typography.caption,
