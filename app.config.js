@@ -14,7 +14,8 @@ module.exports = {
     slug: "PlantIT-AndroidFrontend",
     version: "1.0.0",
     orientation: "portrait",
-    icon: "./assets/images/icon.png",
+    // icon: "./assets/images/icon.png",
+    icon:"./assets/images/appicons/PlantIT_Home_page_app_icon(1024x1024px_transparent).png",
     scheme: "plantit",
     userInterfaceStyle: "automatic",
     splash: {

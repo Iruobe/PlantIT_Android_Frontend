@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -15,7 +16,7 @@ import {
   TextInput,
   TouchableOpacity,
   useColorScheme,
-  View
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -87,10 +88,10 @@ export default function LoginScreen() {
       <View style={styles.content}>
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.logoContainer}>
-            <Ionicons name="leaf" size={48} color={Colors.primary} />
-          </View>
-          <Text style={[styles.title, { color: colors.text }]}>Welcome Back</Text>
+            <Image 
+            source={require('../assets/images/appicons/PlantIT_Home_page_app_icon(1024x1024px_transparent).png')} 
+            style={styles.logo}/>
+          <Text style={[styles.title, { color: colors.text }]}>Welcome</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Sign in to continue to Plant IT
           </Text>
@@ -172,13 +173,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.xl,
   },
-  logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.primary + '15',
-    justifyContent: 'center',
-    alignItems: 'center',
+ logo: {
+    width: 120,
+    height: 120,
     marginBottom: Spacing.md,
   },
   title: {
