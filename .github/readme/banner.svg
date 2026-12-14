@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="t d">
+<title id="t">Plant IT</title>
+<desc id="d">Plant IT app. A scan line sweeps over a leaf on a phone, then a health ring fills to 87.</desc>
+<defs>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#1f1f23"/></pattern>
+  <clipPath id="card"><rect width="1200" height="320" rx="20"/></clipPath>
+</defs>
+<style>
+  .in{opacity:0;animation:rise .8s ease-out forwards}
+  .d1{animation-delay:.1s} .d2{animation-delay:.3s} .d3{animation-delay:.5s}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.in{animation:none;opacity:1}}
+</style>
+<g clip-path="url(#card)">
+  <rect width="1200" height="320" fill="#09090b"/>
+  <rect width="1200" height="320" fill="url(#dots)"/>
+</g>
+<rect x="0.5" y="0.5" width="1199" height="319" rx="19.5" fill="none" stroke="#27272a"/>
+<text class="in d1" x="72" y="112" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace" font-size="16" letter-spacing="4" fill="#71717a">PLANT IT · ANDROID APP</text>
+<text class="in d2" x="70" y="180" font-family="-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif" font-size="64" font-weight="700" letter-spacing="-2" fill="#fafafa">Plant IT</text>
+<text class="in d3" x="72" y="224" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace" font-size="19" fill="#a1a1aa">scan a plant, get a plan</text>
+<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fafafa" stop-opacity="0"/><stop offset="1" stop-color="#fafafa" stop-opacity="0.18"/></linearGradient>
+  <clipPath id="screen"><rect x="742" y="76" width="96" height="164" rx="10"/></clipPath></defs>
+<rect x="732" y="62" width="116" height="196" rx="18" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+<rect x="778" y="245" width="24" height="3" rx="1.5" fill="#3f3f46"/>
+<g fill="none" stroke="#e4e4e7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M760 214 C760 160 788 124 826 120 C826 174 802 210 760 214 Z"/>
+  <path d="M760 214 C778 192 794 172 812 146"/>
+</g>
+<g clip-path="url(#screen)">
+  <g>
+    <rect x="742" y="46" width="96" height="30" fill="url(#beam)"/>
+    <rect x="742" y="75" width="96" height="2" fill="#fafafa"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 166;0 0" keyTimes="0;0.5;1" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+  </g>
+</g>
+<g transform="translate(1020 160)">
+  <circle r="58" fill="none" stroke="#27272a" stroke-width="9"/>
+  <circle r="58" fill="none" stroke="#fafafa" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90)">
+    <animate attributeName="stroke-dashoffset" values="100;100;13;13;100" keyTimes="0;0.15;0.45;0.9;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.3 0 0.2 1;0 0 1 1;0.5 0 1 1"/>
+  </circle>
+  <g opacity="0">
+    <text y="10" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif" font-size="38" font-weight="700" fill="#fafafa">87</text>
+    <text y="34" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace" font-size="12" letter-spacing="2" fill="#71717a">HEALTH</text>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4;0.5;0.88;0.95;1" dur="8s" repeatCount="indefinite"/>
+  </g>
+</g>
+<text x="1020" y="252" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace" font-size="14" fill="#a1a1aa" opacity="0">water less, more light
+  <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.58;0.88;0.95;1" dur="8s" repeatCount="indefinite"/></text>
+</svg>
